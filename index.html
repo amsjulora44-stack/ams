@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMS - Jewelry E-commerce Clone</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for matching the look and feel */
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #333;
+            background-color: #ffffff;
+        }
+        .header-shadow {
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+        .text-AMS {
+            color: #500000; /* Deep red color for Rajwada section */
+        }
+        .rajwada-bg {
+            background-color: #500000;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 100 100"><defs><pattern id="p" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M-1,1 l2,-2 M0,10 l10,-10 M9,11 l2,-2" stroke="rgba(255,255,255,0.2)" stroke-width="0.5"/></pattern></defs><rect width="100%" height="100%" fill="%23500000"/><rect width="100%" height="100%" fill="url(%23p)"/></svg>');
+        }
+        .banner-text-shadow {
+            text-shadow: 0 0 10px rgba(0,0,0,0.8);
+        }
+        
+        /* --- New Launch Slider Styles (Infinite Loop) --- */
+        .slider-track {
+            /* Hide scrollbar, but keep scroll functionality for JS control */
+            overflow-x: auto;
+            -ms-overflow-style: none; /* IE and Edge */
+            scrollbar-width: none; /* Firefox */
+        }
+        .slider-track::-webkit-scrollbar {
+            display: none;
+        }
+        .slide-item {
+            /* Default: show 3 items on large screen. Each takes 1/3 of the visible area. */
+            width: 33.3333%; 
+            height: 550px; /* Fixed height for consistent slide presentation */
+        }
+        @media (max-width: 1024px) {
+            .slide-item {
+                /* On tablet/mobile, show 1 item at a time */
+                width: 100%;
+                height: 400px;
+            }
+        }
+
+        /* --- Hero Slider Styles (Full Width, 1 per view) - UPDATED FOR FULL IMAGE SLIDER --- */
+        #hero-slider-track {
+            display: flex;
+            width: fit-content; /* Critical for horizontal scrolling/sliding calculation */
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); /* Smooth animation */
+        }
+        .hero-slide {
+            flex-shrink: 0;
+            /* CRITICAL FIX: Use 100% of the parent container's width, which is 100% of viewport width via the parent main tag */
+            width: 100vw; 
+            height: 100%;
+        }
+        /* Specific styles for navigation buttons */
+        #hero-prev-btn, #hero-next-btn {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            transition: background-color 0.3s;
+        }
+        #hero-prev-btn:hover, #hero-next-btn:hover {
+            background-color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Royally Crafted Product Card Styling (Horizontal Scroll) */
+        .product-card-item {
+            /* Now configured to show 3 at a time on desktop (1/3 width) and 1 or 2 on mobile */
+            /* Adjusted for the new Royally Crafted Slider (3 at a time) */
+            flex-shrink: 0;
+            width: 90%; /* Default for mobile (1 per scroll) */
+            padding: 0.5rem;
+        }
+        @media (min-width: 640px) { /* sm breakpoint */
+            .product-card-item {
+                width: 50%; /* 2 per view on small screens */
+            }
+        }
+        @media (min-width: 1024px) { /* lg breakpoint */
+            .product-card-item {
+                width: 33.3333%; /* 3 per view on large screens */
+            }
+        }
+
+        /* Best Seller Grid Styling (4 at a time) */
+        .best-seller-grid {
+             /* On desktop, show 4 items per row */
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        @media (max-width: 1023px) {
+            .best-seller-grid {
+                /* On tablet/mobile, show 2 items per row */
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        
+        /* FIX: Replaced @apply with explicit classes/styles for these utility classes */
+        .product-image-container {
+            position: relative; 
+            overflow: hidden; 
+            border-radius: 0.5rem; /* rounded-lg */
+            /* This is the key change: Ensuring the container forces a 1:1 aspect ratio */
+            aspect-ratio: 1 / 1; 
+        }
+
+        /* Add fallback padding for aspect ratio compatibility if needed, 
+           but aspect-ratio should be supported by the latest CDN */
+        
+        .discount-badge {
+            position: absolute; 
+            top: 0.5rem; 
+            right: 0.5rem; 
+            background-color: #ec4899; /* bg-pink-500 */
+            color: white; 
+            font-size: 0.75rem; /* text-xs */
+            font-weight: 700; /* font-bold */
+            padding-left: 0.5rem; 
+            padding-right: 0.5rem; 
+            padding-top: 0.25rem; 
+            padding-bottom: 0.25rem; 
+            border-radius: 9999px; /* rounded-full */
+        }
+        .product-title {
+            font-size: 1rem; /* text-base */
+            font-weight: 600; /* font-semibold */
+            margin-top: 0.5rem; 
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden; /* line-clamp-2 */
+        }
+        .original-price {
+            font-size: 0.875rem; /* text-sm */
+            color: #6b7280; /* text-gray-500 */
+            text-decoration: line-through;
+            margin-right: 0.5rem; 
+        }
+        .discounted-price {
+            font-size: 1rem; /* text-base */
+            font-weight: 700; /* font-bold */
+            color: #1f2937; /* text-gray-900 */
+        }
+        .add-to-cart-btn {
+            margin-top: 0.75rem; /* mt-3 */
+            width: 100%; 
+            background-color: #FDBA74; /* bg-orange-300 */
+            color: #1f2937; /* text-gray-800 */
+            font-weight: 600; /* font-semibold */
+            padding-top: 0.5rem; 
+            padding-bottom: 0.5rem; 
+            border-radius: 0.375rem; /* rounded-md */
+            transition-property: background-color; 
+            transition-duration: 150ms; 
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .add-to-cart-btn:hover {
+            background-color: #FB923C; /* hover:bg-orange-400 */
+        }
+
+        /* Review Button Custom Style */
+        .review-btn, .primary-btn {
+            background-color: #500000; /* Deep red matching Rajwada theme */
+            color: white;
+            font-weight: 700;
+        }
+        .review-btn:hover, .primary-btn:hover {
+            background-color: #800000;
+        }
+
+        /* Custom scroll settings for the Royally Crafted slider */
+        .royally-crafted-slider .slider-track {
+            display: flex; 
+            overflow-x: scroll; 
+            scroll-snap-type: x mandatory; 
+            -webkit-overflow-scrolling: touch; 
+            scroll-behavior: smooth; /* Ensure smooth manual scrolling */
+        }
+        .royally-crafted-slider .product-card-item {
+            scroll-snap-align: start; /* Snap to the start of each card */
+        }
+        
+        /* NEW: Customer Review Card Styling */
+        .review-card {
+            flex-shrink: 0;
+            width: 90%; /* Default for mobile (1 per scroll) */
+            padding: 1rem;
+            min-height: 250px;
+        }
+        @media (min-width: 640px) { /* sm breakpoint */
+            .review-card {
+                width: 50%; /* 2 per view on small screens */
+            }
+        }
+        @media (min-width: 1024px) { /* lg breakpoint */
+            .review-card {
+                width: 33.3333%; /* 3 per view on large screens */
+                padding: 1.5rem;
+            }
+        }
+        .star-rating {
+            color: #FFC107; /* Yellow star color */
+        }
+        
+        /* NEW: Modal Styling (using fixed positioning) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* NEW: Page Transition Fade In */
+        .page-content {
+            animation: fadeIn 0.5s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+</head>
+<body>
+    
+    <!-- Write Review Modal (Hidden by default) -->
+    <div id="review-modal" class="modal-overlay hidden">
+        <div class="bg-white p-6 sm:p-8 rounded-xl shadow-2xl max-w-lg w-11/12 transform scale-100 transition-transform duration-300">
+            <div class="flex justify-between items-center mb-6 border-b pb-3">
+                <h3 class="text-2xl font-serif font-bold text-gray-800">Submit Your Review</h3>
+                <button onclick="toggleReviewModal(false)" class="text-gray-500 hover:text-gray-900 transition">
+                    <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            
+            <form onsubmit="handleReviewSubmit(event)">
+                <div class="mb-4">
+                    <label for="reviewerName" class="block text-sm font-medium text-gray-700 mb-1">Your Name</label>
+                    <input type="text" id="reviewerName" required class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-300 transition duration-150">
+                </div>
+                <div class="mb-4">
+                    <label for="reviewRating" class="block text-sm font-medium text-gray-700 mb-1">Rating</label>
+                    <select id="reviewRating" required class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-300 transition duration-150">
+                        <option value="5">⭐⭐⭐⭐⭐ (5 Stars)</option>
+                        <option value="4">⭐⭐⭐⭐ (4 Stars)</option>
+                        <option value="3">⭐⭐⭐ (3 Stars)</option>
+                        <option value="2">⭐⭐ (2 Stars)</option>
+                        <option value="1">⭐ (1 Star)</option>
+                    </select>
+                </div>
+                <div class="mb-6">
+                    <label for="reviewText" class="block text-sm font-medium text-gray-700 mb-1">Your Feedback</label>
+                    <textarea id="reviewText" rows="4" required class="w-full p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-300 transition duration-150" placeholder="Share your experience with AMS..."></textarea>
+                </div>
+                <button type="submit" class="review-btn w-full inline-flex items-center justify-center font-semibold tracking-wider px-8 py-3 rounded-md transition duration-200">
+                    SUBMIT REVIEW
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Top Header / Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-white header-shadow">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Logo & Main Nav container: space-x-8 ensures separation -->
+            <div class="flex items-center space-x-8">
+                <!-- Logo: Links to the home page -->
+                <a href="#home" class="h-16 flex items-center"> 
+                    <img src="images/logo.png" alt="AMS Logo" onerror="this.onerror=null; this.src='https://placehold.co/150x60/ffffff/500000?text=AMS+Logo';" class="h-full object-contain">
+                </a>
+                
+                <!-- Main Nav Links (Hidden on Mobile) -->
+                <nav class="hidden lg:flex space-x-6 text-sm font-medium uppercase tracking-wider text-gray-700">
+                    <a href="#home" class="hover:text-black transition">HOME</a>
+                    <a href="#" class="hover:text-black transition">SHAHI DWAR</a>
+                    <a href="#" class="hover:text-black transition">WOMEN</a>
+                    <a href="#" class="hover:text-black transition">MEN</a>
+                    <a href="#" class="hover:text-black transition">COLLECTIONS</a>
+                </nav>
+            </div>
+
+            <!-- Search and Icons -->
+            <div class="flex items-center space-x-4">
+                
+                <!-- Search Bar -->
+                <div class="hidden md:flex relative items-center">
+                    <input type="text" placeholder="Search" class="border-b border-gray-300 focus:border-black outline-none w-48 py-1 pr-8 text-sm placeholder-gray-500 transition duration-300">
+                    <!-- Search Icon (Inline SVG) -->
+                    <svg class="w-4 h-4 absolute right-0 text-gray-500 cursor-pointer" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                </div>
+
+                <!-- User Icons -->
+                <div class="flex space-x-1">
+                    <!-- Profile/Login Icon (Inline SVG) -->
+                    <div class="p-2 rounded-full transition duration-150 hover:bg-gray-100 cursor-pointer hidden sm:block" title="My Account">
+                        <svg class="w-5 h-5 text-gray-600" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    </div>
+
+                    <!-- Cart Icon: Updated to link to #cart -->
+                    <div class="p-2 rounded-full transition duration-150 hover:bg-gray-100 cursor-pointer relative" title="Shopping Cart" onclick="window.location.hash='#cart'">
+                        <svg class="w-5 h-5 text-gray-600" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.72a2 2 0 0 0 2-1.58L23 6H6"/></svg>
+                        <span id="cart-count" class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">0</span>
+                    </div>
+
+                    <!-- Mobile Menu Button (Visible on Mobile) -->
+                    <button class="lg:hidden p-2 rounded-full transition duration-150 hover:bg-gray-100 cursor-pointer" onclick="toggleMobileMenu()">
+                        <svg class="w-5 h-5 text-gray-600" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="6" y2="6"/><line x1="3" x2="21" y1="18" y2="18"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu Overlay (Hidden by Default) -->
+        <div id="mobile-menu" class="lg:hidden absolute top-16 left-0 w-full bg-white shadow-lg hidden">
+            <nav class="flex flex-col p-4 space-y-2 text-sm font-medium uppercase tracking-wider text-gray-700">
+                <a href="#home" class="p-2 hover:bg-gray-50 rounded-lg">HOME</a>
+                <a href="#" class="p-2 hover:bg-gray-50 rounded-lg">SHAHI DWAR</a>
+                <a href="#" class="p-2 hover:bg-gray-50 rounded-lg">WOMEN</a>
+                <a href="#" class="p-2 hover:bg-gray-50 rounded-lg">MEN</a>
+                <a href="#" class="p-2 hover:bg-gray-50 rounded-lg">COLLECTIONS</a>
+                <div class="mt-4 pt-4 border-t border-gray-100 flex justify-center">
+                    <input type="text" placeholder="Search..." class="border border-gray-300 rounded-lg w-full p-2 text-sm">
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- -------------------------------------------------------------------------------------------------------------------------------- -->
+    <!--                                                     DYNAMIC CONTENT PAGES                                                          -->
+    <!-- -------------------------------------------------------------------------------------------------------------------------------- -->
+
+    <!-- 1. HOME PAGE (Original Content) -->
+    <div id="home-page" class="page-content">
+         <!-- Category Section (UNMODIFIED) -->
+        <section class="py-6 sm:py-8 bg-gray-50">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex overflow-x-auto whitespace-nowrap space-x-4 sm:space-x-6 lg:space-x-8 pb-4 scrollbar-hide">
+                    
+                    <!-- Category 1: Rajwada (Distinct Red Style) -->
+                    <a href="#home" class="flex-shrink-0 w-32 sm:w-40 lg:w-48 text-center cursor-pointer group">
+                        <div class="rajwada-bg rounded-lg shadow-lg aspect-square flex items-center justify-center p-3 sm:p-4 transition group-hover:shadow-xl">
+                            <div class="text-white">
+                                <h3 class="text-lg sm:text-xl font-serif font-bold leading-none tracking-wider">RAJWADA</h3>
+                                <p class="text-xs mt-1 leading-tight">Jewels from the House of AMS</p>
+                            </div>
+                        </div>
+                        <p class="mt-2 text-sm font-medium">Rajwada</p>
+                    </a>
+
+                    <!-- Remaining Categories (Use simple anchor links for non-functional categories) -->
+                    <div class="flex-shrink-0 w-32 sm:w-40 lg:w-48 text-center cursor-pointer group">
+                        <img src="images/Artboard_1_copy_5_6daa4d7b-62d5-4fce-bcf0-afa5fcd56414_1024x1024_crop_center.webp" alt="Jewelry Sets" class="rounded-lg shadow-md aspect-square object-cover transition duration-300 group-hover:shadow-xl group-hover:scale-[1.02] border border-gray-100">
+                        <p class="mt-2 text-sm font-medium">Sets</p>
+                    </div>
+                    <div class="flex-shrink-0 w-32 sm:w-40 lg:w-48 text-center cursor-pointer group">
+                        <img src="images/earing.webp" alt="Jewelry Earrings" class="rounded-lg shadow-md aspect-square object-cover transition duration-300 group-hover:shadow-xl group-hover:scale-[1.02] border border-gray-100">
+                        <p class="mt-2 text-sm font-medium">Earrings</p>
+                    </div>
+                    <div class="flex-shrink-0 w-32 sm:w-40 lg:w-48 text-center cursor-pointer group">
+                        <img src="images/ring.webp" alt="Jewelry Rings" class="rounded-lg shadow-md aspect-square object-cover transition duration-300 group-hover:shadow-xl group-hover:scale-[1.02] border border-gray-100">
+                        <p class="mt-2 text-sm font-medium">Rings</p>
+                    </div>
+                    <div class="flex-shrink-0 w-32 sm:w-40 lg:w-48 text-center cursor-pointer group">
+                        <img src="images/bangles.webp" alt="Bangles and Bracelet" class="rounded-lg shadow-md aspect-square object-cover transition duration-300 group-hover:shadow-xl group-hover:scale-[1.02] border border-gray-100">
+                        <p class="mt-2 text-sm font-medium">Bangles & Bracelet</p>
+                    </div>
+                    <div class="flex-shrink-0 w-32 sm:w-40 lg:w-48 text-center cursor-pointer group">
+                        <img src="images/necklaces.webp" alt="Necklaces" class="rounded-lg shadow-md aspect-square object-cover transition duration-300 group-hover:shadow-xl group-hover:scale-[1.02] border border-gray-100">
+                        <p class="mt-2 text-sm font-medium">Necklaces</p>
+                    </div>
+                    <div class="flex-shrink-0 w-32 sm:w-40 lg:w-48 text-center cursor-pointer group">
+                        <img src="images/mangalsutra.webp" alt="Mangalsutra" class="rounded-lg shadow-md aspect-square object-cover transition duration-300 group-hover:shadow-xl group-hover:scale-[1.02] border border-gray-100">
+                        <p class="mt-2 text-sm font-medium">Mangalsutra</p>
+                    </div>
+                    <div class="flex-shrink-0 w-32 sm:w-40 lg:w-48 text-center cursor-pointer group">
+                        <img src="images/hairaccessory.webp" alt="Hair Accessory" class="rounded-lg shadow-md aspect-square object-cover transition duration-300 group-hover:shadow-xl group-hover:scale-[1.02] border border-gray-100">
+                        <p class="mt-2 text-sm font-medium">Hair Accessory</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Banner / Hero Section (FULL IMAGE SLIDER) -->
+        <main id="hero-slider-container" class="relative w-full h-[60vh] sm:h-[80vh] overflow-hidden">
+            <div id="hero-slider-track" class="hero-slider-track absolute inset-0">
+                
+                <!-- SLIDE 1: Now using <picture> for responsive images (Art Direction) -->
+                <div class="hero-slide relative" data-index="0">
+                    <!-- The <picture> element allows defining different image sources based on media queries -->
+                    <picture>
+                        <!-- Mobile-specific source (max-width: 639px, which is the Tailwind 'sm' breakpoint minus 1) -->
+                        <source media="(max-width: 639px)" srcset="images/formobileimages1.webp">
+                        <!-- Default source (Desktop/Tablet) -->
+                        <img src="images/formen.webp" alt="Men's Jewelry Collection" class="w-full h-full object-cover object-center">
+                    </picture>
+                </div>
+
+                <!-- SLIDE 2: Now using <picture> for responsive images (Art Direction) -->
+                <div class="hero-slide relative" data-index="1">
+                    <picture>
+                        <!-- Mobile-specific source (max-width: 639px) -->
+                        <source media="(max-width: 639px)" srcset="images/formobileimages2.webp">
+                        <!-- Default source (Desktop/Tablet) -->
+                        <img src="images/formen2.webp" alt="Modern Men's Collection" class="w-full h-full object-cover object-center">
+                    </picture>
+                </div>
+
+                <!-- SLIDE 3: Now using <picture> for responsive images (Art Direction) -->
+                <div class="hero-slide relative" data-index="2">
+                    <picture>
+                        <!-- Mobile-specific source (max-width: 639px) -->
+                        <source media="(max-width: 639px)" srcset="images/formobileimages3.webp">
+                        <!-- Default source (Desktop/Tablet) -->
+                        <img src="images/formen3.webp" alt="Elegant Men's Collection" class="w-full h-full object-cover object-center">
+                    </picture>
+                </div>
+
+            </div>
+
+            <!-- Navigation Arrows -->
+            <button id="hero-prev-btn" class="absolute left-4 top-1/2 transform -translate-y-1/2 bg-white/30 hover:bg-white/50 p-3 rounded-full transition duration-300 backdrop-blur-sm shadow-lg z-20">
+                <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <button id="hero-next-btn" class="absolute right-4 top-1/2 transform -translate-y-1/2 bg-white/30 hover:bg-white/50 p-3 rounded-full transition duration-300 backdrop-blur-sm shadow-lg z-20">
+                <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            
+            <!-- Navigation Dots/Indicators -->
+            <div id="hero-dots" class="absolute bottom-6 left-1/2 transform -translate-x-1/2 flex space-x-2 z-20">
+                <!-- Dots will be added by JavaScript -->
+            </div>
+        </main>
+
+        <!-- New Launch Infinite Slider 1 -->
+        <section class="py-12 bg-white">
+            <div class="container mx-auto px-0 sm:px-6 lg:px-8 overflow-hidden">
+                <h2 class="text-2xl sm:text-3xl font-serif text-center mb-10 tracking-wider font-semibold">NEW LAUNCH</h2>
+                <div class="relative">
+                    <!-- Slider Track - Managed by JS for infinite loop -->
+                    <div id="new-launch-slider" class="flex flex-nowrap slider-track">
+
+                        <!-- Slides -->
+                        <div class="slide-item flex-shrink-0 p-1 sm:p-2 lg:p-4">
+                            <div class="relative h-full rounded-xl overflow-hidden shadow-lg" style="background-image: url('newlaunchimages/newlaunch1.webp'); background-size: cover; background-position: center;">
+                                <div class="absolute inset-0 bg-black/30 flex flex-col justify-end p-8 text-white">
+                                    <h3 class="text-3xl font-serif font-bold mb-1">Navratan</h3>
+                                    <p class="text-sm">Celebrate Every Shade of Royalty</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="slide-item flex-shrink-0 p-1 sm:p-2 lg:p-4">
+                            <div class="relative h-full rounded-xl overflow-hidden shadow-lg" style="background-image: url('newlaunchimages/newlaunch2.webp'); background-size: cover; background-position: center;">
+                                <div class="absolute inset-0 bg-black/30 flex flex-col justify-end p-8 text-white">
+                                    <h3 class="text-3xl font-serif font-bold mb-1">Gota Patti</h3>
+                                    <p class="text-sm">Jewels Woven in Royal Threads</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="slide-item flex-shrink-0 p-1 sm:p-2 lg:p-4">
+                            <div class="relative h-full rounded-xl overflow-hidden shadow-lg" style="background-image: url('newlaunchimages/newlaunch3.webp'); background-size: cover; background-position: center;">
+                                <div class="absolute inset-0 bg-black/30 flex flex-col justify-end p-8 text-white">
+                                    <h3 class="text-3xl font-serif font-bold mb-1">Halo Essence</h3>
+                                    <p class="text-sm">Jewels Fit for a Modern Queen</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="slide-item flex-shrink-0 p-1 sm:p-2 lg:p-4">
+                            <div class="relative h-full rounded-xl overflow-hidden shadow-lg" style="background-image: url('newlaunchimages/newlaunch4.webp'); background-size: cover; background-position: center;">
+                                <div class="absolute inset-0 bg-black/30 flex flex-col justify-end p-8 text-white">
+                                    <h3 class="text-3xl font-serif font-bold mb-1">Silver Sparkle</h3>
+                                    <p class="text-sm">Minimalist & Modern Designs</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="slide-item flex-shrink-0 p-1 sm:p-2 lg:p-4">
+                            <div class="relative h-full rounded-xl overflow-hidden shadow-lg" style="background-image: url('newlaunchimages/newlaunch5.webp'); background-size: cover; background-position: center;">
+                                <div class="absolute inset-0 bg-black/30 flex flex-col justify-end p-8 text-white">
+                                    <h3 class="text-3xl font-serif font-bold mb-1">Antique Gold</h3>
+                                    <p class="text-sm">Timeless Heirloom Pieces</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="slide-item flex-shrink-0 p-1 sm:p-2 lg:p-4">
+                            <div class="relative h-full rounded-xl overflow-hidden shadow-lg" style="background-image: url('newlaunchimages/newlaunch7.webp'); background-size: cover; background-position: center;">
+                                <div class="absolute inset-0 bg-black/30 flex flex-col justify-end p-8 text-white">
+                                    <h3 class="text-3xl font-serif font-bold mb-1">Bohemian Beads</h3>
+                                    <p class="text-sm">Vibrant and Free-Spirited</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Clones of Original Slides will be added by JavaScript for infinite loop -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- UPDATED: Royally Crafted For You Section -->
+        <section class="py-12 bg-gray-50">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-2xl sm:text-3xl font-serif text-center mb-10 tracking-wider font-semibold">ROYALLY CRAFTED FOR YOU</h2>
+                
+                <div class="relative royally-crafted-slider">
+                    <div id="royally-crafted-products" class="flex flex-nowrap slider-track -mx-2"> 
+                        
+                        <!-- Product Cards - NOW USE onCLick to navigate -->
+                        <!-- Product 1 -->
+                        <div class="product-card-item" onclick="window.location.hash='#product/1'">
+                            <div class="bg-white rounded-lg shadow-md hover:shadow-xl transition duration-300 cursor-pointer">
+                                <div class="product-image-container aspect-w-1 aspect-h-1 overflow-hidden">
+                                    <img src="ROYALLY/royal 5.webp" alt="Regal Kundan Choker Necklace Set" class="w-full h-full object-cover">
+                                    <span class="discount-badge">-40%</span>
+                                </div>
+                                <div class="p-4 text-center">
+                                    <h3 class="product-title">Regal Kundan Choker Necklace Set</h3>
+                                    <div class="mt-2 flex justify-center items-baseline">
+                                        <span class="original-price">₹5,149</span>
+                                        <span class="discounted-price">₹3,089</span>
+                                    </div>
+                                    <button onclick="event.stopPropagation(); addToCart(1)" class="add-to-cart-btn">ADD TO CART</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Product 2 -->
+                        <div class="product-card-item" onclick="window.location.hash='#product/2'">
+                            <div class="bg-white rounded-lg shadow-md hover:shadow-xl transition duration-300 cursor-pointer">
+                                <div class="product-image-container aspect-w-1 aspect-h-1 overflow-hidden">
+                                    <img src="ROYALLY/royal2.webp" alt="Emerald Green Designer Jhumka Earrings" class="w-full h-full object-cover">
+                                    <span class="discount-badge">-40%</span>
+                                </div>
+                                <div class="p-4 text-center">
+                                    <h3 class="product-title">Emerald Green Designer Jhumka Earrings</h3>
+                                    <div class="mt-2 flex justify-center items-baseline">
+                                        <span class="original-price">₹4,599</span>
+                                        <span class="discounted-price">₹2,759</span>
+                                    </div>
+                                    <button onclick="event.stopPropagation(); addToCart(2)" class="add-to-cart-btn">ADD TO CART</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Product 3 -->
+                        <div class="product-card-item" onclick="window.location.hash='#product/3'">
+                            <div class="bg-white rounded-lg shadow-md hover:shadow-xl transition duration-300 cursor-pointer">
+                                <div class="product-image-container aspect-w-1 aspect-h-1 overflow-hidden">
+                                    <img src="ROYALLY/royal3.webp" alt="Traditional Pearl and Stone Bangle" class="w-full h-full object-cover">
+                                    <span class="discount-badge">-40%</span>
+                                </div>
+                                <div class="p-4 text-center">
+                                    <h3 class="product-title">Traditional Pearl and Stone Bangle</h3>
+                                    <div class="mt-2 flex justify-center items-baseline">
+                                        <span class="original-price">₹2,199</span>
+                                        <span class="discounted-price">₹1,319</span>
+                                    </div>
+                                    <button onclick="event.stopPropagation(); addToCart(3)" class="add-to-cart-btn">ADD TO CART</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Product 4 -->
+                        <div class="product-card-item" onclick="window.location.hash='#product/4'">
+                            <div class="bg-white rounded-lg shadow-md hover:shadow-xl transition duration-300 cursor-pointer">
+                                <div class="product-image-container aspect-w-1 aspect-h-1 overflow-hidden">
+                                    <img src="ROYALLY/royal4.webp" alt="Oxidised Silver Adjustable Finger Ring" class="w-full h-full object-cover">
+                                    <span class="discount-badge">-40%</span>
+                                </div>
+                                <div class="p-4 text-center">
+                                    <h3 class="product-title">Oxidised Silver Adjustable Finger Ring</h3>
+                                    <div class="mt-2 flex justify-center items-baseline">
+                                        <span class="original-price">₹3,499</span>
+                                        <span class="discounted-price">₹2,099</span>
+                                    </div>
+                                    <button onclick="event.stopPropagation(); addToCart(4)" class="add-to-cart-btn">ADD TO CART</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Product 5 -->
+                        <div class="product-card-item" onclick="window.location.hash='#product/5'">
+                            <div class="bg-white rounded-lg shadow-md hover:shadow-xl transition duration-300 cursor-pointer">
+                                <div class="product-image-container aspect-w-1 aspect-h-1 overflow-hidden">
+                                    <img src="ROYALLY/royal5.webp" alt="Kundan and Stone Bracelet" class="w-full h-full object-cover">
+                                    <span class="discount-badge">-40%</span>
+                                </div>
+                                <div class="p-4 text-center">
+                                    <h3 class="product-title">Kundan and Stone Bracelet</h3>
+                                    <div class="mt-2 flex justify-center items-baseline">
+                                        <span class="original-price">₹1,999</span>
+                                        <span class="discounted-price">₹1,199</span>
+                                    </div>
+                                    <button onclick="event.stopPropagation(); addToCart(5)" class="add-to-cart-btn">ADD TO CART</button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Product 6 -->
+                        <div class="product-card-item" onclick="window.location.hash='#product/6'">
+                            <div class="bg-white rounded-lg shadow-md hover:shadow-xl transition duration-300 cursor-pointer">
+                                <div class="product-image-container aspect-w-1 aspect-h-1 overflow-hidden">
+                                    <img src="ROYALLY/royal6.webp" alt="Peacock Design Oxidised Bangle" class="w-full h-full object-cover">
+                                    <span class="discount-badge">-40%</span>
+                                </div>
+                                <div class="p-4 text-center">
+                                    <h3 class="product-title">Peacock Design Oxidised Bangle</h3>
+                                    <div class="mt-2 flex justify-center items-baseline">
+                                        <span class="original-price">₹2,499</span>
+                                        <span class="discounted-price">₹1,499</span>
+                                    </div>
+                                    <button onclick="event.stopPropagation(); addToCart(6)" class="add-to-cart-btn">ADD TO CART</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- NEW SECTION: Best Sellers (4 images at a time) -->
+        <section class="py-12 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-2xl sm:text-3xl font-serif text-center mb-10 tracking-wider font-semibold uppercase">BEST SELLERS</h2>
+                
+                <div class="grid best-seller-grid gap-4 md:gap-6 lg:gap-8">
+                    
+                    <!-- Product 7 -->
+                    <div class="bg-white rounded-lg shadow-md hover:shadow-xl transition duration-300 cursor-pointer" onclick="window.location.hash='#product/7'">
+                        <div class="product-image-container aspect-square overflow-hidden">
+                            <img src="bestseller/Artboard_1_copy_39_ceba2d95-03f6-4fff-a204-9c48c475d2d4.webp" alt="Aham Brahmasmi Moksh Ear Cuff Earrings" class="w-full h-full object-cover">
+                            <span class="discount-badge bg-yellow-500">-20%</span>
+                        </div>
+                        <div class="p-4 text-center">
+                            <h3 class="product-title">Aham Brahmasmi Moksh Ear Cuff Earrings</h3>
+                            <div class="mt-2 flex justify-center items-baseline">
+                                <span class="original-price">₹499</span>
+                                <span class="discounted-price">₹399</span>
+                            </div>
+                            <button onclick="event.stopPropagation(); addToCart(7)" class="add-to-cart-btn bg-orange-500 hover:bg-orange-600 text-white">ADD TO CART</button>
+                        </div>
+                    </div>
+
+                    <!-- Product 8 -->
+                    <div class="bg-white rounded-lg shadow-md hover:shadow-xl transition duration-300 cursor-pointer" onclick="window.location.hash='#product/8'">
+                        <div class="product-image-container aspect-square overflow-hidden">
+                            <img src="bestseller/Artboard_1_copy_44.webp" alt="Aham Brahmasmi Moksh Rudraksha Beads Earrings" class="w-full h-full object-cover">
+                        </div>
+                        <div class="p-4 text-center">
+                            <h3 class="product-title">Aham Brahmasmi Moksh Rudraksha Beads Earrings</h3>
+                            <div class="mt-2 flex justify-center items-baseline">
+                                <span class="discounted-price">₹399</span>
+                            </div>
+                            <button onclick="event.stopPropagation(); addToCart(8)" class="add-to-cart-btn bg-orange-500 hover:bg-orange-600 text-white">ADD TO CART</button>
+                        </div>
+                    </div>
+
+                    <!-- Product 9 -->
+                    <div class="bg-white rounded-lg shadow-md hover:shadow-xl transition duration-300 cursor-pointer" onclick="window.location.hash='#product/9'">
+                        <div class="product-image-container aspect-square overflow-hidden">
+                            <img src="bestseller/Artboard_1_copy_40.webp" alt="Aham Brahmasmi Shakti and Trishul Earrings" class="w-full h-full object-cover">
+                            <span class="discount-badge bg-red-500">-53%</span>
+                        </div>
+                        <div class="p-4 text-center">
+                            <h3 class="product-title">Aham Brahmasmi Shakti and Trishul Earrings</h3>
+                            <div class="mt-2 flex justify-center items-baseline">
+                                <span class="original-price">₹849</span>
+                                <span class="discounted-price">₹399</span>
+                            </div>
+                            <button onclick="event.stopPropagation(); addToCart(9)" class="add-to-cart-btn bg-orange-500 hover:bg-orange-600 text-white">ADD TO CART</button>
+                        </div>
+                    </div>
+
+                    <!-- Product 10 -->
+                    <div class="bg-white rounded-lg shadow-md hover:shadow-xl transition duration-300 cursor-pointer" onclick="window.location.hash='#product/10'">
+                        <div class="product-image-container aspect-square overflow-hidden">
+                            <img src="bestseller/Artboard_1_copy_41.webp" alt="Bagh E Fiza Colourful Enamel Embellish Earrings" class="w-full h-full object-cover">
+                            <span class="discount-badge bg-yellow-500">-51%</span>
+                        </div>
+                        <div class="p-4 text-center">
+                            <h3 class="product-title">Bagh E Fiza Colourful Enamel Embellish Earrings</h3>
+                            <div class="mt-2 flex justify-center items-baseline">
+                                <span class="original-price">₹1,199</span>
+                                <span class="discounted-price">₹589</span>
+                            </div>
+                            <button onclick="event.stopPropagation(); addToCart(10)" class="add-to-cart-btn bg-orange-500 hover:bg-orange-600 text-white">ADD TO CART</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- NEW SECTION: COLLECTIONS (SLIDER) -->
+        <section class="py-12 bg-gray-100">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-2xl sm:text-3xl font-serif text-center mb-10 tracking-wider font-semibold uppercase"> COLLECTIONS</h2>
+                
+                <div class="relative royally-crafted-slider mb-8">
+                    <div id="collections-slider" class="flex flex-nowrap slider-track -mx-2"> 
+                         
+                        <div class="product-card-item">
+                            <div class="bg-white rounded-lg shadow-md hover:shadow-xl transition duration-300">
+                                <div class="product-image-container aspect-square overflow-hidden">
+                                    <img src="collection/collection1.webp" alt="Gota Patti Collection" class="w-full h-full object-cover">
+                                </div>
+                                <div class="p-4 text-center">
+                                    <h3 class="product-title">The Royal Gota Patti Collection</h3>
+                                    <p class="text-sm text-gray-500 mt-1">Threads of tradition and royalty.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-card-item">
+                            <div class="bg-white rounded-lg shadow-md hover:shadow-xl transition duration-300">
+                                <div class="product-image-container aspect-square overflow-hidden">
+                                    <img src="collection/collection2.webp" alt="Navratan Collection" class="w-full h-full object-cover">
+                                </div>
+                                <div class="p-4 text-center">
+                                    <h3 class="product-title">The Nine Gems Navratan Collection</h3>
+                                    <p class="text-sm text-gray-500 mt-1">Vibrant jewels for every occasion.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="product-card-item">
+                            <div class="bg-white rounded-lg shadow-md hover:shadow-xl transition duration-300">
+                                <div class="product-image-container aspect-square overflow-hidden">
+                                    <img src="collection/collection3.webp" alt="Oxidised Silver Collection" class="w-full h-full object-cover">
+                                </div>
+                                <div class="p-4 text-center">
+                                    <h3 class="product-title">Trendy Oxidised Collection</h3>
+                                    <p class="text-sm text-gray-500 mt-1">Bohemian style and classic charm.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-card-item">
+                            <div class="bg-white rounded-lg shadow-md hover:shadow-xl transition duration-300">
+                                <div class="product-image-container aspect-square overflow-hidden">
+                                    <img src="collection/collection4.webp" alt="Daily Wear Essentials" class="w-full h-full object-cover">
+                                </div>
+                                <div class="p-4 text-center">
+                                    <h3 class="product-title">Everyday Essentials Collection</h3>
+                                    <p class="text-sm text-gray-500 mt-1">Lightweight and durable pieces.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review Button -->
+                <div class="text-center mt-8">
+                    <p class="text-lg text-gray-700 mb-4 font-semibold">Love our jewels? We'd love to hear from you!</p>
+                    <button onclick="toggleReviewModal(true)" class="review-btn inline-flex items-center justify-center font-semibold tracking-wider px-8 py-3 rounded-md transition duration-200">
+                        <svg class="w-5 h-5 mr-2" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 0-9.25 15.5L2 22l4.5-1.25A10 10 0 0 0 12 2z"/></svg>
+                        WRITE YOUR REVIEW
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- NEW SECTION: CUSTOMER REVIEWS (SLIDER) -->
+        <section class="py-12 bg-white">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-2xl sm:text-3xl font-serif text-center mb-4 tracking-wider font-semibold uppercase">Customer Reviews</h2>
+                <p class="text-center text-gray-600 mb-10">Trusted by thousands of customers across India.</p>
+
+                <!-- Reviews Slider Track -->
+                <div class="relative royally-crafted-slider mb-8">
+                    <div id="reviews-slider" class="flex flex-nowrap slider-track -mx-2">
+                        
+                        <!-- Review Card 1 -->
+                        <div class="review-card p-2 sm:p-4">
+                            <div class="bg-gray-50 h-full rounded-lg p-6 shadow-md border-t-4 border-orange-400">
+                                <div class="star-rating mb-2 text-xl">
+                                    ⭐⭐⭐⭐⭐
+                                </div>
+                                <p class="text-lg italic text-gray-700 mb-4">"The Kundan set is absolutely breathtaking! The craftsmanship is exceptional and it looks exactly like the picture. Fast delivery too!"</p>
+                                <div class="font-semibold text-gray-900">— Priya Sharma, Mumbai</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Review Card 2 -->
+                        <div class="review-card p-2 sm:p-4">
+                            <div class="bg-gray-50 h-full rounded-lg p-6 shadow-md border-t-4 border-orange-400">
+                                <div class="star-rating mb-2 text-xl">
+                                    ⭐⭐⭐⭐⭐
+                                </div>
+                                <p class="text-lg italic text-gray-700 mb-4">"I bought the Rudraksha earrings for my brother. He loves them! Such unique and high-quality designs for men's jewelry."</p>
+                                <div class="font-semibold text-gray-900">— Rohan Patel, Ahmedabad</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Review Card 3 -->
+                        <div class="review-card p-2 sm:p-4">
+                            <div class="bg-gray-50 h-full rounded-lg p-6 shadow-md border-t-4 border-orange-400">
+                                <div class="star-rating mb-2 text-xl">
+                                    ⭐⭐⭐⭐
+                                </div>
+                                <p class="text-lg italic text-gray-700 mb-4">"Beautiful oxidised ring, exactly what I was looking for. Lost one star only because delivery took one extra day, but product quality is superb."</p>
+                                <div class="font-semibold text-gray-900">— Ananya Singh, Delhi</div>
+                            </div>
+                        </div>
+
+                        <!-- Review Card 4 -->
+                        <div class="review-card p-2 sm:p-4">
+                            <div class="bg-gray-50 h-full rounded-lg p-6 shadow-md border-t-4 border-orange-400">
+                                <div class="star-rating mb-2 text-xl">
+                                    ⭐⭐⭐⭐⭐
+                                </div>
+                                <p class="text-lg italic text-gray-700 mb-4">"The pearl bangles are stunning and light-weight, perfect for daily wear. This is my third purchase from AMS, always a great experience!"</p>
+                                <div class="font-semibold text-gray-900">— Meera Iyer, Chennai</div>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+
+                <!-- Review Button -->
+                <div class="text-center mt-8">
+                    <button onclick="toggleReviewModal(true)" class="review-btn inline-flex items-center justify-center font-semibold tracking-wider px-8 py-3 rounded-md transition duration-200">
+                        <svg class="w-5 h-5 mr-2" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 0 0-9.25 15.5L2 22l4.5-1.25A10 10 0 0 0 12 2z"/></svg>
+                        WRITE A REVIEW
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ORIGINAL SECTION: Brand Features/Badges -->
+        <section class="py-12 bg-gray-50">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-center items-center">
+                    <img src="images/5images.png" 
+                         alt="Brand Features: Designed in Jaipur, Handcrafted, Skin Safe, Light Weight, Exclusive Designer Collection" 
+                         class="max-w-full h-auto rounded-lg shadow-xl"
+                         onerror="this.onerror=null; this.src='https://placehold.co/1200x200/ffffff/500000?text=BRAND+FEATURES+IMAGE+MISSING';"
+                    >
+                </div>
+            </div>
+        </section>
+    </div> <!-- End of Home Page -->
+
+
+    <!-- 2. PRODUCT DETAIL PAGE (Dynamically rendered content) -->
+    <div id="product-detail-page" class="page-content hidden py-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <button onclick="window.location.hash='#home'" class="flex items-center text-gray-600 hover:text-gray-900 mb-6 transition">
+                <svg class="w-5 h-5 mr-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+                Back to Shopping
+            </button>
+            
+            <div id="product-detail-container" class="lg:grid lg:grid-cols-2 gap-12 bg-white p-6 sm:p-8 rounded-xl shadow-lg">
+                <!-- Content will be injected here by renderProductDetail() -->
+                <div class="lg:col-span-1">
+                    <div class="bg-gray-100 rounded-lg overflow-hidden aspect-square">
+                        <img id="product-main-image" src="https://placehold.co/800x800/f0f0f0/666?text=Loading..." alt="Product Image" class="w-full h-full object-cover">
+                    </div>
+                </div>
+                
+                <div class="lg:col-span-1 mt-8 lg:mt-0">
+                    <p class="text-sm font-medium text-red-600 mb-1">In Stock | Quick Ship</p>
+                    <h1 id="product-name" class="text-3xl sm:text-4xl font-serif font-bold text-gray-900 mb-3">Loading Product Name...</h1>
+                    
+                    <div class="flex items-center mb-6">
+                        <span id="product-rating" class="text-xl star-rating mr-2">⭐⭐⭐⭐⭐</span>
+                        <span class="text-sm text-gray-500">(243 Reviews)</span>
+                    </div>
+
+                    <div class="flex items-baseline mb-6 border-b pb-4">
+                        <span id="product-discounted-price" class="text-4xl font-extrabold text-gray-900 mr-4">₹0</span>
+                        <span id="product-original-price" class="text-xl original-price">₹0</span>
+                        <span id="product-discount-badge" class="ml-auto text-lg font-semibold text-red-600 bg-red-100 px-3 py-1 rounded-full">0% OFF</span>
+                    </div>
+
+                    <p id="product-description" class="text-gray-600 mb-8 leading-relaxed">Loading detailed description...</p>
+                    
+                    <h3 class="text-lg font-semibold text-gray-800 mb-3">Product Specifications:</h3>
+                    <ul id="product-details-list" class="list-disc list-inside text-gray-600 space-y-1 ml-4 mb-10">
+                        <li>Loading details...</li>
+                    </ul>
+
+                    <button id="add-to-cart-detail-btn" class="primary-btn w-full inline-flex items-center justify-center font-semibold tracking-wider px-8 py-4 rounded-xl shadow-lg hover:shadow-xl transition duration-300 transform hover:scale-[1.01]">
+                        ADD TO CART
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div> <!-- End of Product Detail Page -->
+
+
+    <!-- 3. CART PAGE (Dynamically rendered content) -->
+    <div id="cart-page" class="page-content hidden py-12">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <h1 class="text-3xl sm:text-4xl font-serif font-bold text-gray-900 mb-8 border-b pb-4">Your Shopping Cart</h1>
+            
+            <div class="lg:grid lg:grid-cols-3 gap-12">
+                
+                <!-- Cart Items (Left Column) -->
+                <div id="cart-items-container" class="lg:col-span-2 space-y-6">
+                    <!-- Cart items will be injected here by renderCart() -->
+                </div>
+
+                <!-- Summary (Right Column) -->
+                <div class="lg:col-span-1 mt-10 lg:mt-0 sticky top-20">
+                    <div class="bg-gray-50 p-6 rounded-xl shadow-lg border border-gray-200">
+                        <h2 class="text-xl font-semibold mb-4 border-b pb-3 text-gray-800">Order Summary</h2>
+                        
+                        <div class="space-y-3 text-gray-700">
+                            <div class="flex justify-between">
+                                <span>Subtotal (<span id="summary-item-count">0</span> items)</span>
+                                <span id="summary-subtotal" class="font-medium">₹0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>Shipping (Standard)</span>
+                                <span class="font-medium text-green-600">FREE</span>
+                            </div>
+                            <div class="flex justify-between border-t pt-3">
+                                <span class="text-lg font-bold">Total</span>
+                                <span id="summary-total" class="text-lg font-bold text-gray-900">₹0</span>
+                            </div>
+                        </div>
+                        
+                        <button class="primary-btn w-full mt-6 inline-flex items-center justify-center font-semibold tracking-wider px-8 py-3 rounded-md transition duration-200">
+                            PROCEED TO CHECKOUT
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> <!-- End of Cart Page -->
+
+    <!-- Basic Footer Placeholder -->
+    <footer class="bg-gray-900 text-white p-4 text-center text-xs">
+        &copy; 2025 AMS Clone. All rights reserved.
+    </footer>
+<script>
+/* -------------------------------
+   PRODUCT DATA (Simulated Database)
+--------------------------------*/
+const products = [
+    { id: 1, name: 'Regal Kundan Choker Necklace Set', price: 3089, originalPrice: 5149, discount: 40, image: 'ROYALLY/royal 5.webp', rating: '⭐⭐⭐⭐⭐', description: 'A majestic choker necklace set featuring intricate Kundan work and sparkling gemstones. Perfect for weddings and grand occasions. Comes with matching earrings and a beautiful presentation box.', details: ['Gold Plated Finish', 'Genuine Kundan Stones', 'Adjustable length', 'Weight: 150g', 'Occasion: Bridal & Festive'] },
+    { id: 2, name: 'Emerald Green Designer Jhumka Earrings', price: 2759, originalPrice: 4599, discount: 40, image: 'ROYALLY/royal2.webp', rating: '⭐⭐⭐⭐', description: 'Stunning Jhumka earrings with deep emerald stones and delicate pearl drops. A timeless addition to your ethnic wear collection. Lightweight and comfortable.', details: ['Oxidised Gold Polish', 'Emerald Green Stones', 'Push Back Closure', 'Weight: 45g', 'Hypoallergenic'] },
+    { id: 3, name: 'Traditional Pearl and Stone Bangle', price: 1319, originalPrice: 2199, discount: 40, image: 'ROYALLY/royal3.webp', rating: '⭐⭐⭐⭐⭐', description: 'Classic gold-plated bangle adorned with faux pearls and colored stones. Perfect for stacking or wearing individually for a traditional look.', details: ['High Quality Alloy', 'Faux Pearls & CZ Stones', 'Hinged Clasp', 'Size: 2.4, 2.6, 2.8', 'Set of 1 Bangle'] },
+    { id: 4, name: 'Oxidised Silver Adjustable Finger Ring', price: 2099, originalPrice: 3499, discount: 40, image: 'ROYALLY/royal4.webp', rating: '⭐⭐⭐⭐', description: 'A bohemian-inspired adjustable ring with an antique oxidised silver finish and intricate filigree work. Makes a bold statement.', details: ['Oxidised Silver Finish', 'Adjustable Band', 'Large Statement Design', 'Weight: 20g', 'Style: Boho/Tribal'] },
+    { id: 5, name: 'Kundan and Stone Bracelet', price: 1199, originalPrice: 1999, discount: 40, image: 'ROYALLY/royal5.webp', rating: '⭐⭐⭐⭐', description: 'Elegant bracelet featuring high-quality Kundan stones set in a delicate pattern. Suitable for both western and ethnic outfits.', details: ['Rhodium Plated', 'CZ and Kundan Stones', 'Clasp Closure', 'Length: 7.5 inches'] },
+    { id: 6, name: 'Peacock Design Oxidised Bangle', price: 1499, originalPrice: 2499, discount: 40, image: 'ROYALLY/royal6.webp', rating: '⭐⭐⭐⭐⭐', description: 'Unique bangle with a beautifully etched peacock design and black oxidised finish. A true piece of wearable art.', details: ['Black Oxidised Metal', 'Peacock Motif', 'Hinged Clasp', 'Handcrafted in Jaipur'] },
+    { id: 7, name: 'Aham Brahmasmi Moksh Ear Cuff Earrings', price: 399, originalPrice: 499, discount: 20, image: 'bestseller/Artboard_1_copy_39_ceba2d95-03f6-4fff-a204-9c48c475d2d4.webp', rating: '⭐⭐⭐⭐', description: 'Spiritual themed ear cuff with intricate detailing. Represents freedom and enlightenment. Perfect for men and women.', details: ['Silver Tone Metal', 'Cuff Style (No Piercing)', 'Moksh Engraving', 'Weight: 10g'] },
+    { id: 8, name: 'Aham Brahmasmi Moksh Rudraksha Beads Earrings', price: 399, originalPrice: 399, discount: 0, image: 'bestseller/Artboard_1_copy_44.webp', rating: '⭐⭐⭐⭐⭐', description: 'Stud earrings featuring sacred Rudraksha beads. Simple, traditional, and meaningful accessory.', details: ['Natural Rudraksha Beads', 'Gold Plated Post', 'Screw Back Closure', 'Style: Spiritual'] },
+    { id: 9, name: 'Aham Brahmasmi Shakti and Trishul Earrings', price: 399, originalPrice: 849, discount: 53, image: 'bestseller/Artboard_1_copy_40.webp', rating: '⭐⭐⭐⭐', description: 'Symbolic earrings combining the divine Shakti trident and a powerful Shiva Trishul motif. A fusion of faith and style.', details: ['Antique Look Finish', 'Trishul and Shakti Symbols', 'Hook Earring', 'Length: 4cm'] },
+    { id: 10, name: 'Bagh E Fiza Colourful Enamel Embellish Earrings', price: 589, originalPrice: 1199, discount: 51, image: 'bestseller/Artboard_1_copy_41.webp', rating: '⭐⭐⭐⭐⭐', description: 'Vibrant enamel earrings inspired by a blossoming garden ("Bagh E Fiza"). Features bright colors and intricate patterns.', details: ['Colorful Enamel Work', 'Gold Tone Base', 'Stud Fastening', 'Style: Meenakari'] },
+];
+
+/* -------------------------------
+   STATE MANAGEMENT (Cart)
+--------------------------------*/
+// In-memory cart state
+let cart = JSON.parse(localStorage.getItem('ams_cart')) || [];
+
+function updateCartStorage() {
+    localStorage.setItem('ams_cart', JSON.stringify(cart));
+}
+
+function updateCartCount() {
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+    document.getElementById('cart-count').textContent = totalItems;
+}
+
+function getProductById(id) {
+    // Ensure ID is treated as a number
+    const productId = parseInt(id);
+    return products.find(p => p.id === productId);
+}
+
+function addToCart(productId, quantity = 1) {
+    const product = getProductById(productId);
+    if (!product) {
+        console.error("Product not found:", productId);
+        return;
+    }
+
+    const existingItem = cart.find(item => item.id === productId);
+
+    if (existingItem) {
+        existingItem.quantity += quantity;
+    } else {
+        cart.push({
+            id: productId,
+            name: product.name,
+            price: product.price,
+            image: product.image,
+            quantity: quantity,
+        });
+    }
+
+    updateCartStorage();
+    updateCartCount();
+
+    // Show a temporary success message (using a simple modal or alert simulation in a real app)
+    const toast = document.createElement('div');
+    toast.className = 'fixed bottom-4 right-4 bg-green-600 text-white p-3 rounded-lg shadow-xl transition-opacity duration-300 z-50';
+    toast.textContent = `${product.name} added to cart!`;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2000);
+}
+
+function removeFromCart(productId) {
+    cart = cart.filter(item => item.id !== productId);
+    updateCartStorage();
+    updateCartCount();
+    renderCart(); // Re-render the cart page
+}
+
+function updateCartQuantity(productId, newQuantity) {
+    const item = cart.find(item => item.id === productId);
+    if (item && newQuantity > 0) {
+        item.quantity = newQuantity;
+    } else if (newQuantity <= 0) {
+        removeFromCart(productId);
+    }
+    updateCartStorage();
+    updateCartCount();
+    renderCart();
+}
+
+function renderCart() {
+    const container = document.getElementById('cart-items-container');
+    const summaryCount = document.getElementById('summary-item-count');
+    const summarySubtotal = document.getElementById('summary-subtotal');
+    const summaryTotal = document.getElementById('summary-total');
+
+    if (!container || !summaryCount || !summarySubtotal || !summaryTotal) return;
+
+    if (cart.length === 0) {
+        container.innerHTML = `
+            <div class="text-center py-16 bg-white rounded-xl shadow-md">
+                <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
+                <h3 class="text-xl font-semibold text-gray-700 mb-2">Your Cart is Empty</h3>
+                <p class="text-gray-500 mb-6">Looks like you haven't added anything to your cart yet.</p>
+                <a href="#home" class="primary-btn inline-flex items-center justify-center font-semibold tracking-wider px-6 py-2 rounded-md transition duration-200">
+                    Start Shopping
+                </a>
+            </div>
+        `;
+        summaryCount.textContent = 0;
+        summarySubtotal.textContent = '₹0';
+        summaryTotal.textContent = '₹0';
+        return;
+    }
+
+    let cartHtml = '';
+    let subtotal = 0;
+    let totalItems = 0;
+
+    cart.forEach(item => {
+        const itemTotal = item.price * item.quantity;
+        subtotal += itemTotal;
+        totalItems += item.quantity;
+
+        cartHtml += `
+            <div class="flex items-center bg-white rounded-xl shadow-md p-4 sm:p-6 border border-gray-100">
+                <img src="${item.image}" onerror="this.onerror=null; this.src='https://placehold.co/100x100/f0f0f0/666?text=Jewel';" alt="${item.name}" class="w-24 h-24 object-cover rounded-lg mr-4 sm:mr-6 flex-shrink-0 cursor-pointer" onclick="window.location.hash='#product/${item.id}'">
+                
+                <div class="flex-grow">
+                    <h3 class="text-lg font-semibold text-gray-800 cursor-pointer hover:text-red-700 transition" onclick="window.location.hash='#product/${item.id}'">${item.name}</h3>
+                    <p class="text-sm text-gray-500">Price: ₹${item.price.toLocaleString('en-IN')}</p>
+                    <p class="text-lg font-bold text-gray-900 mt-1">Total: ₹${itemTotal.toLocaleString('en-IN')}</p>
+                </div>
+
+                <div class="flex flex-col items-center ml-4 sm:ml-6">
+                    <!-- Quantity Control -->
+                    <div class="flex items-center space-x-2 border border-gray-300 rounded-md p-1">
+                        <button onclick="updateCartQuantity(${item.id}, ${item.quantity - 1})" class="text-gray-600 hover:text-gray-900 w-6 h-6 flex items-center justify-center">-</button>
+                        <input type="number" min="1" value="${item.quantity}" onchange="updateCartQuantity(${item.id}, parseInt(this.value) || 1)" 
+                               class="w-8 text-center border-none focus:ring-0 p-0 text-gray-800 font-medium">
+                        <button onclick="updateCartQuantity(${item.id}, ${item.quantity + 1})" class="text-gray-600 hover:text-gray-900 w-6 h-6 flex items-center justify-center">+</button>
+                    </div>
+
+                    <!-- Remove Button -->
+                    <button onclick="removeFromCart(${item.id})" class="text-xs text-red-500 hover:text-red-700 mt-2 transition">
+                        Remove
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+
+    container.innerHTML = cartHtml;
+
+    // Update Summary
+    summaryCount.textContent = totalItems;
+    summarySubtotal.textContent = `₹${subtotal.toLocaleString('en-IN')}`;
+    summaryTotal.textContent = `₹${subtotal.toLocaleString('en-IN')}`; // Assuming total = subtotal + free shipping
+}
+
+
+/* -------------------------------
+   PRODUCT DETAIL PAGE RENDERING
+--------------------------------*/
+function renderProductDetail(productId) {
+    const product = getProductById(productId);
+    
+    if (!product) {
+        document.getElementById('product-detail-container').innerHTML = `
+            <div class="lg:col-span-2 text-center py-20">
+                <h2 class="text-3xl font-bold text-red-500 mb-4">Product Not Found</h2>
+                <p class="text-gray-600">The item you are looking for does not exist or may have been discontinued.</p>
+                <a href="#home" class="mt-4 primary-btn inline-flex items-center justify-center font-semibold tracking-wider px-6 py-2 rounded-md transition duration-200">
+                    Go Back Home
+                </a>
+            </div>
+        `;
+        return;
+    }
+
+    // Update elements on the product detail page
+    document.getElementById('product-main-image').src = product.image;
+    document.getElementById('product-main-image').alt = product.name;
+    document.getElementById('product-name').textContent = product.name;
+    document.getElementById('product-rating').textContent = product.rating;
+    document.getElementById('product-discounted-price').textContent = `₹${product.price.toLocaleString('en-IN')}`;
+    
+    // Original Price and Discount Logic
+    if (product.originalPrice) {
+        document.getElementById('product-original-price').textContent = `₹${product.originalPrice.toLocaleString('en-IN')}`;
+        document.getElementById('product-original-price').classList.remove('hidden');
+        document.getElementById('product-discount-badge').textContent = `${product.discount}% OFF`;
+    } else {
+        document.getElementById('product-original-price').classList.add('hidden');
+        document.getElementById('product-discount-badge').textContent = `New Arrival`;
+    }
+
+    document.getElementById('product-description').textContent = product.description;
+
+    // Details List
+    const detailsList = document.getElementById('product-details-list');
+    detailsList.innerHTML = product.details.map(detail => `<li>${detail}</li>`).join('');
+
+    // Add to Cart button handler
+    const addToCartBtn = document.getElementById('add-to-cart-detail-btn');
+    addToCartBtn.onclick = () => addToCart(product.id, 1);
+}
+
+
+/* -------------------------------
+   ROUTING AND PAGE SWITCHING
+--------------------------------*/
+function showPage(pageId) {
+    ['home-page', 'product-detail-page', 'cart-page'].forEach(id => {
+        const page = document.getElementById(id);
+        if (page) {
+             // Remove 'hidden' class from the target page, add to others
+            if (id === pageId) {
+                page.classList.remove('hidden');
+                window.scrollTo(0, 0); // Scroll to top on page change
+            } else {
+                page.classList.add('hidden');
+            }
+        }
+    });
+}
+
+function handleRouting() {
+    const hash = window.location.hash.substring(1);
+    
+    if (hash === 'home' || hash === '') {
+        showPage('home-page');
+    } else if (hash === 'cart') {
+        showPage('cart-page');
+        renderCart(); // Render cart items when accessing the cart page
+    } else if (hash.startsWith('product/')) {
+        const productId = hash.split('/')[1];
+        if (productId) {
+            showPage('product-detail-page');
+            renderProductDetail(productId); // Render details for the specific product
+        } else {
+            window.location.hash = '#home'; // Fallback
+        }
+    } else {
+        window.location.hash = '#home'; // Default to home
+    }
+}
+
+
+/* -------------------------------
+   MODAL FUNCTIONS & SLIDERS (Original functions kept)
+--------------------------------*/
+function toggleReviewModal(show) {
+    const modal = document.getElementById('review-modal');
+    if (show) {
+        modal.classList.remove('hidden');
+    } else {
+        modal.classList.add('hidden');
+    }
+}
+
+function handleReviewSubmit(event) {
+    event.preventDefault();
+    const name = document.getElementById('reviewerName').value;
+    const rating = document.getElementById('reviewRating').value;
+    const text = document.getElementById('reviewText').value;
+
+    console.log(`Review Submitted by: ${name}, Rating: ${rating}, Review: "${text}"`);
+
+    const form = event.target;
+    form.innerHTML = `
+        <div class="text-center py-10">
+            <svg class="w-12 h-12 text-green-500 mx-auto mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <h3 class="text-xl font-semibold text-gray-800">Thank You!</h3>
+            <p class="text-gray-600 mt-2">Your review has been successfully submitted and helps us improve.</p>
+            <button onclick="toggleReviewModal(false)" class="mt-6 review-btn inline-flex px-6 py-2 rounded-md transition duration-200">
+                Close
+            </button>
+        </div>
+    `;
+}
+
+function toggleMobileMenu() {
+    const menu = document.getElementById('mobile-menu');
+    menu.classList.toggle('hidden');
+}
+
+const style = document.createElement('style');
+style.innerHTML = `
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+`;
+document.head.appendChild(style);
+
+/* -------------------------------------------
+   HERO INFINITE SLIDER
+------------------------------------------- */
+function setupHeroSlider() {
+    const track = document.getElementById("hero-slider-track");
+    const dotsContainer = document.getElementById("hero-dots");
+    const prevBtn = document.getElementById("hero-prev-btn");
+    const nextBtn = document.getElementById("hero-next-btn");
+
+    if (!track || !dotsContainer || !prevBtn || !nextBtn) return;
+
+    let originalSlides = Array.from(track.children);
+    const totalOriginal = originalSlides.length;
+
+    // 1. Clone original slides for infinite loop effect
+    originalSlides.forEach(slide => {
+        const clone = slide.cloneNode(true);
+        clone.classList.add("clone");
+        track.appendChild(clone);
+    });
+    
+    // Recalculate all slides (originals + clones)
+    let allSlides = Array.from(track.children);
+    const totalSlides = allSlides.length;
+
+    let index = 0; // Current index (0 to totalSlides - 1)
+    
+    track.style.width = `${totalSlides * 100}vw`; 
+
+    function moveSlider(animated = true) {
+        const offset = index * 100; 
+        track.style.transition = animated ? "transform 0.6s ease" : "none";
+        track.style.transform = `translateX(-${offset}vw)`;
+        updateDots(index % totalOriginal);
+    }
+    
+    /* -----------------
+       DOTS SETUP
+    -------------------*/
+    function createDots() {
+        dotsContainer.innerHTML = "";
+        for (let i = 0; i < totalOriginal; i++) {
+            const dot = document.createElement("div");
+            dot.className =
+                "w-2 h-2 bg-white rounded-full opacity-50 hover:opacity-80 transition cursor-pointer";
+            dot.addEventListener("click", () => {
+                index = i;
+                moveSlider();
+            });
+            dotsContainer.appendChild(dot);
+        }
+        updateDots(0);
+    }
+
+    function updateDots(active) {
+        const dots = dotsContainer.children;
+        for (let i = 0; i < dots.length; i++) {
+            dots[i].classList.remove("opacity-100", "scale-125");
+            dots[i].classList.add("opacity-50");
+
+            if (i === active) {
+                dots[i].classList.add("opacity-100", "scale-125");
+            }
+        }
+    }
+
+    /* -----------------
+       AUTO SLIDE LOGIC
+    -------------------*/
+    function autoSlide() {
+        index++;
+        moveSlider();
+    }
+    
+    // Reset index to the first original slide when the transition ends 
+    track.addEventListener("transitionend", () => {
+        if (index >= totalOriginal) {
+            index = index % totalOriginal;
+            moveSlider(false);
+        }
+    });
+
+    let sliderInterval = setInterval(autoSlide, 5000);
+
+    /* -----------------
+       BUTTON CONTROLS
+    -------------------*/
+    prevBtn.addEventListener("click", () => {
+        clearInterval(sliderInterval);
+        
+        if (index === 0) {
+            index = totalSlides - 1; 
+            moveSlider(false); 
+            
+            setTimeout(() => {
+                index = totalOriginal - 1; 
+                moveSlider(true); 
+            }, 50); 
+        } else {
+            index--;
+            moveSlider();
+        }
+        sliderInterval = setInterval(autoSlide, 5000);
+    });
+
+    nextBtn.addEventListener("click", () => {
+        clearInterval(sliderInterval);
+        index++;
+        moveSlider();
+        sliderInterval = setInterval(autoSlide, 5000);
+    });
+
+    /* -----------------
+       PAUSE ON HOVER
+    -------------------*/
+    const sliderContainer = document.getElementById("hero-slider-container");
+    if (sliderContainer) {
+        sliderContainer.addEventListener("mouseenter", () => clearInterval(sliderInterval));
+        sliderContainer.addEventListener("mouseleave", () => {
+            sliderInterval = setInterval(autoSlide, 5000);
+        });
+    }
+
+    createDots();
+    moveSlider(false); // Initialize position
+}
+
+/* ----------------------------------------------------------
+   GENERIC INFINITE SLIDER FOR PRODUCTS/REVIEWS
+-----------------------------------------------------------*/
+function setupInfiniteSlider(sliderTrackId, slideItemClass, intervalTime = 3000) {
+    const sliderTrack = document.getElementById(sliderTrackId);
+    if (!sliderTrack) return;
+
+    let items = Array.from(sliderTrack.querySelectorAll(slideItemClass));
+    const totalOriginal = items.length;
+    
+    // Ensure cloning happens only once
+    const existingClones = sliderTrack.querySelectorAll('.clone');
+    if (existingClones.length === 0) {
+        items.forEach(item => {
+            const clone = item.cloneNode(true);
+            clone.classList.add("clone");
+            sliderTrack.appendChild(clone);
+        });
+    }
+
+    const all = sliderTrack.children;
+    let index = 0;
+
+    function move() {
+        if (all.length === 0) return;
+        // Check if item is visible to prevent errors if slider is hidden
+        const itemWidth = all[0].offsetWidth;
+        if(itemWidth === 0) return; 
+
+        sliderTrack.scrollTo({
+            left: index * itemWidth,
+            behavior: "smooth"
+        });
+
+        index++;
+        
+        if (index >= totalOriginal) {
+            setTimeout(() => {
+                sliderTrack.scrollTo({
+                    left: 0,
+                    behavior: "auto"
+                });
+                index = 0; 
+            }, intervalTime - 50); 
+            
+            index = 1; 
+        }
+    }
+
+    function startSlider() {
+        sliderTrack.scrollTo({ left: 0, behavior: "auto" });
+        index = 0;
+        return setInterval(move, intervalTime);
+    }
+    
+    // Start slider only if it's visible (e.g., if we are on the home page)
+    if (!sliderTrack.closest('.page-content').classList.contains('hidden')) {
+        startSlider();
+    }
+}
+
+
+/* -------------------------------
+   INITIALIZE EVERYTHING
+--------------------------------*/
+document.addEventListener("DOMContentLoaded", () => {
+    // Initial setup: check for hash and render the correct page
+    if (window.location.hash === '') {
+        window.location.hash = '#home';
+    }
+    handleRouting(); // Call once on load
+
+    // Listen for hash changes to navigate between pages
+    window.addEventListener('hashchange', handleRouting);
+
+    // Initialize all dependent components
+    setupHeroSlider();
+    
+    // Initialize cart count
+    updateCartCount();
+
+    // Start sliders only on the home page view
+    if (!document.getElementById('home-page').classList.contains('hidden')) {
+        setupInfiniteSlider("new-launch-slider", ".slide-item", 3000);
+        setupInfiniteSlider("reviews-slider", ".review-card", 3500);
+    }
+});
+</script>
+
+</body>
+</html>
